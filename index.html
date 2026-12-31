@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F2F2F7" id="tc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237C3AED'/%3E%3Cpath d='M6 13l10-5 10 5-10 5z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M10 15.500v4c0 1.500 2.700 3 6 3s6-1.500 6-3v-4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Edbound Academy mobile app demo</title>
 <style>
@@ -484,6 +485,8 @@ svg{display:block;flex:none}
   .device{width:100%;height:100%;transform:none;padding:0;border-radius:0;box-shadow:none}
   .phone{width:100%;height:100%;border-radius:0;--sb:env(safe-area-inset-top,0px);--nb:10px}
   .sb,.cam,.pill{display:none}
+  body{background:#F2F2F7}
+  html[data-theme=dark] body{background:#333441}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 
@@ -2078,7 +2081,12 @@ function markJump(){let l;for(let i=stack.length-1;i>=0&&l===undefined;i--)l=jum
   $$('#jump button').forEach(b=>{const on=b.textContent===l;b.classList.toggle('on',on);if(on){b.setAttribute('aria-current','true');if(b.offsetParent)b.scrollIntoView({block:'nearest'})}else b.removeAttribute('aria-current')})}
 // Dark theme uses the lighter brand purple, so links and tabs stay readable on #333441.
 function applyBrand(){phone.style.setProperty('--brand',S.brand.theme==='dark'?'#8B5CF6':S.brand.color);phone.dataset.theme=S.brand.theme;document.title=S.brand.name+' · mobile app demo';
-  $$('#th button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.brand.theme))}
+  $$('#th button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.brand.theme));
+  document.documentElement.dataset.theme=S.brand.theme;$('#tc').content=S.brand.theme==='dark'?'#333441':'#F2F2F7'}
+// On a phone there are no side panels, so no Theme switch: the app follows the device. Dark mode on the device = dark theme here, also when it changes while the page is open.
+const mqPhone=matchMedia('(max-width:760px)'),mqDark=matchMedia('(prefers-color-scheme: dark)');
+function deviceTheme(){if(!mqPhone.matches)return;S.brand.theme=mqDark.matches?'dark':'light';applyBrand()}
+mqDark.addEventListener('change',deviceTheme);mqPhone.addEventListener('change',deviceTheme);
 function panel(d){
   if(d.p==='theme'){S.brand.theme=d.v;applyBrand()}
   if(d.p==='restart')location.reload();
@@ -2093,7 +2101,7 @@ function panel(d){
     if(typeof r==='string'){closeAlert();stack=[{id:++rid,name:'main',p:{tab:'courses'}},{id:++rid,name:'course',p:{id:'c1'}}];openLecture(r)}else resetTo(r)}}
 $('#jump').innerHTML=JUMP.map((j,i)=>`<button data-p="jump" data-i="${i}">${j[0]}</button>`).join('');
 function fit(){const m=matchMedia('(max-width:760px)').matches;document.documentElement.style.setProperty('--s',m?1:Math.min(1,(innerHeight-44)/868))}
-addEventListener('resize',fit);fit();applyBrand();
+addEventListener('resize',fit);fit();applyBrand();deviceTheme();
 stack=[{id:++rid,name:'onboarding',p:{}}];render('fade');
 
 })();
